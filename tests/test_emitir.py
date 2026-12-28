@@ -1,0 +1,135 @@
+import pytest
+
+import emitir as cmd
+from certidao import PdfInvalido
+from entrada import Empresa
+from relatorio import carregar
+from site_maceio import FalhaComunicacao, Recusa, Resposta, SiteIndisponivel
+
+A, B, C = "11222333000181", "00000000000191", "11444777000161"
+TEXTO = "MACEIÓ (MCZ), 28 de Dezembro de 2026\nVálida até: 28/03/2027\nCódigo de autenticidade: ABC"
+POSITIVA = Resposta("CERTIDAO POSITIVA CONTRIBUINTE GERAL", "123", b"%PDF-x", False)
+
+
+@pytest.fixture(autouse=True)
+def pdf_ok(monkeypatch):
+    monkeypatch.setattr(cmd, "conferir_pdf", lambda conteudo, cnpj: TEXTO)
+
+
+class Emissor:
+    """Devolve (ou lança) os resultados na ordem; o último se repete."""
+    def __init__(self, *resultados):
+        self.resultados, self.chamadas = list(resultados), []
+
+    def __call__(self, cnpj):
+        self.chamadas.append(cnpj)
+        r = self.resultados.pop(0) if len(self.resultados) > 1 else self.resultados[0]
+        if isinstance(r, (Exception, KeyboardInterrupt)):
+            raise r
+        return r
+
+
+def rodar(pasta, emissor, *cnpjs):
+    return cmd.processar([Empresa(c, "Nome") for c in cnpjs], pasta, emissor, lambda: None)
+
+
+def situacoes(linhas):
+    return [l.situacao for l in linhas]
+
+
+def test_sucesso(tmp_path):
+    [l] = rodar(tmp_path, Emissor(POSITIVA), A)
+    assert (tmp_path / f"{A}_POSITIVA.pdf").read_bytes() == b"%PDF-x"
+    assert (l.nome, l.cnpj, l.situacao, l.numero, l.emissao, l.validade, l.codigo, l.arquivo) == (
+        "Nome", A, "Positiva", "123", "28/12/2026", "28/03/2027", "ABC", f"{A}_POSITIVA.pdf")
+    assert carregar(tmp_path / "relatorio.xlsx") == [l]
+
+
+def test_inexistente(tmp_path):
+    [l] = rodar(tmp_path, Emissor(Resposta("CERTIDAO NEGATIVA", "1", b"%PDF-", True)), A)
+    assert l.situacao == "Negativa" and "Sem cadastro no município" in l.observacao
+
+
+def test_tipo_desconhecido(tmp_path):
+    [l] = rodar(tmp_path, Emissor(Resposta("CERTIDAO DE BAIXA", "1", b"%PDF-", False)), A)
+    assert l.situacao == "Outra" and "CERTIDAO DE BAIXA" in l.observacao
+
+
+def test_cnpj_invalido_nao_consulta(tmp_path):
+    emissor = Emissor(POSITIVA)
+    [l] = cmd.processar([Empresa("123", "X", "CNPJ inválido")], tmp_path, emissor, lambda: None)
+    assert (l.situacao, l.observacao, emissor.chamadas) == ("Erro", "CNPJ inválido", [])
+
+
+def test_tenta_de_novo_na_falha_de_comunicacao(tmp_path):
+    emissor = Emissor(FalhaComunicacao("x"), FalhaComunicacao("x"), POSITIVA)
+    assert situacoes(rodar(tmp_path, emissor, A)) == ["Positiva"]
+    assert len(emissor.chamadas) == 3
+
+
+def test_recusa_nao_repete(tmp_path):
+    emissor = Emissor(Recusa("Múltiplos vínculos"))
+    [l] = rodar(tmp_path, emissor, A)
+    assert (l.situacao, l.observacao, len(emissor.chamadas)) == ("Erro", "Múltiplos vínculos", 1)
+
+
+def test_pdf_invalido_nao_e_gravado(tmp_path, monkeypatch):
+    def falha(conteudo, cnpj):
+        raise PdfInvalido("O PDF não contém o CNPJ consultado")
+    monkeypatch.setattr(cmd, "conferir_pdf", falha)
+    [l] = rodar(tmp_path, Emissor(POSITIVA), A)
+    assert l.situacao == "Erro" and not list(tmp_path.glob("*.pdf"))
+
+
+def test_para_apos_cinco_falhas_seguidas(tmp_path):
+    emissor = Emissor(FalhaComunicacao("sem resposta"))
+    linhas = rodar(tmp_path, emissor, *(str(n) * 14 for n in range(1, 8)))
+    assert len(emissor.chamadas) == 15
+    assert situacoes(linhas) == ["Erro"] * 5 + ["Não processado"] * 2
+
+
+@pytest.mark.parametrize("parada", [SiteIndisponivel("bloqueio"), KeyboardInterrupt()])
+def test_interrupcao(tmp_path, parada):
+    linhas = rodar(tmp_path, Emissor(POSITIVA, parada), A, B, C)
+    assert situacoes(linhas) == ["Positiva", "Não processado", "Não processado"]
+    assert carregar(tmp_path / "relatorio.xlsx") == linhas
+
+
+def test_retomada_no_mesmo_dia(tmp_path):
+    rodar(tmp_path, Emissor(POSITIVA, Recusa("x")), A, B)
+    emissor = Emissor(POSITIVA)
+    assert situacoes(rodar(tmp_path, emissor, A, B)) == ["Positiva", "Positiva"]
+    assert emissor.chamadas == [B]
+
+
+def test_retomada_com_pdf_apagado(tmp_path):
+    rodar(tmp_path, Emissor(POSITIVA), A)
+    (tmp_path / f"{A}_POSITIVA.pdf").unlink()
+    emissor = Emissor(POSITIVA)
+    rodar(tmp_path, emissor, A)
+    assert emissor.chamadas == [A]
+
+
+def test_retomada_usa_o_relatorio_mais_recente(tmp_path):
+    rodar(tmp_path, Emissor(POSITIVA), A)
+    (tmp_path / "relatorio.xlsx").rename(tmp_path / "relatorio_101010.xlsx")
+    emissor = Emissor(POSITIVA)
+    rodar(tmp_path, emissor, A)
+    assert emissor.chamadas == []
+
+
+def test_outra_lista_no_mesmo_dia(tmp_path):
+    rodar(tmp_path, Emissor(POSITIVA), A)
+    assert [l.cnpj for l in rodar(tmp_path, Emissor(POSITIVA), B)] == [A, B]
+
+
+def test_pausa_entre_consultas(tmp_path):
+    pausas = []
+    cmd.processar([Empresa(A), Empresa(B)], tmp_path, Emissor(POSITIVA), lambda: pausas.append(1))
+    assert len(pausas) == 1
+
+
+def test_main_arquivo_inexistente(monkeypatch, capsys):
+    monkeypatch.setattr(cmd, "sync_playwright", lambda: pytest.fail("abriu o navegador"))
+    assert cmd.main(["naoexiste.xlsx"]) == 1
+    assert "não encontrado" in capsys.readouterr().out
