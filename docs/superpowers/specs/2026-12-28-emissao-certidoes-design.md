@@ -21,7 +21,9 @@ com a situação de cada empresa, sem consulta manual uma a uma.
 - Ao abrir, consulta `conexao.php`; se sobrecarregado, desabilita o botão.
 - A emissão responde JSON de `/n/ws/dedipe.php`: `resposta` ("0" = sucesso), `mensagem`,
   `arquivo` (URL do PDF), `numero`, `tipo`, `inscricao`.
-- `tipo` observado: `CERTIDAO POSITIVA CONTRIBUINTE GERAL`. Os demais textos ainda não foram vistos.
+- `tipo` observado: `CERTIDAO POSITIVA CONTRIBUINTE GERAL`. Negativas também foram
+  emitidas e classificadas corretamente. Ainda não vistos: positiva com efeito de negativa e "inexistente".
+- O site pode devolver uma certidão ainda válida emitida antes, com a data e a validade originais.
 - Falhas aparecem em `alert()`. Se a mensagem contém "inexistente", a página reenvia
   sozinha o pedido com `inexistente: "1"`.
 - O PDF tem texto extraível: nome, CNPJ, tipo, emissão, validade e código de autenticidade.

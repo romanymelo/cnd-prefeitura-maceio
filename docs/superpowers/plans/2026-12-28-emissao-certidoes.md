@@ -39,7 +39,7 @@
 - `normalizar_cnpj(valor) -> tuple[str, str]` → (cnpj, erro)
 - `ler_excel(caminho) -> list[Empresa]`; `ler_env(caminho) -> list[Empresa]`; ambas sem repetidos.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```python
 @pytest.mark.parametrize("valor,esperado", [
@@ -57,10 +57,10 @@ def test_normalizar(valor, esperado): assert normalizar_cnpj(valor) == esperado
   `test_sem_coluna_cnpj` e `test_arquivo_inexistente`: `pytest.raises(ErroEntrada)`.
   `test_ler_env`: `CNPJ1: 11222333000181` → 1 empresa; linhas que não começam com `CNPJ` são ignoradas.
 
-- [ ] **Passo 2:** `python -m pytest tests/test_entrada.py -q` → falha (módulo não existe).
-- [ ] **Passo 3:** implementar `entrada.py`. Conferir dígitos por módulo 11; `ler_excel` usa a primeira aba.
-- [ ] **Passo 4:** mesmo comando → tudo passa.
-- [ ] **Passo 5:** commit `feat: leitura e validação dos CNPJs`.
+- [x] **Passo 2:** `python -m pytest tests/test_entrada.py -q` → falha (módulo não existe).
+- [x] **Passo 3:** implementar `entrada.py`. Conferir dígitos por módulo 11; `ler_excel` usa a primeira aba.
+- [x] **Passo 4:** mesmo comando → tudo passa.
+- [x] **Passo 5:** commit `feat: leitura e validação dos CNPJs`.
 
 ### Tarefa 2: Leitura da certidão (R4, R5)
 
@@ -71,7 +71,7 @@ def test_normalizar(valor, esperado): assert normalizar_cnpj(valor) == esperado
 - `extrair_dados(texto: str) -> dict` com `emissao`, `validade` (dd/mm/aaaa) e `codigo`; ausente = `""`
 - `conferir_pdf(conteudo: bytes, cnpj: str) -> str` → texto do PDF; `class PdfInvalido(Exception)` se não começa com `%PDF-` ou o CNPJ não está no texto.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
 
 ```python
 @pytest.mark.parametrize("tipo,esperado", [
@@ -85,10 +85,10 @@ def test_classificar(tipo, esperado): assert classificar(tipo) == esperado
   `test_extrair_dados`: `"MACEIÓ (MCZ), 28 de Dezembro de 2026\nVálida até: 28/03/2027\nCódigo de autenticidade: ABC123"` → `28/12/2026`, `28/03/2027`, `ABC123`.
   `test_conferir_pdf`: com `pdfplumber.open` substituído por monkeypatch, aceita texto com `11.222.333/0001-81`; `PdfInvalido` para outro CNPJ e para `b"<html>"`.
 
-- [ ] **Passo 2:** `python -m pytest tests/test_certidao.py -q` → falha.
-- [ ] **Passo 3:** implementar. "Positiva com efeito de negativa" = contém POSITIVA e NEGATIVA. Comparar CNPJ só por dígitos.
-- [ ] **Passo 4:** mesmo comando → passa.
-- [ ] **Passo 5:** commit `feat: classificação e conferência da certidão`.
+- [x] **Passo 2:** `python -m pytest tests/test_certidao.py -q` → falha.
+- [x] **Passo 3:** implementar. "Positiva com efeito de negativa" = contém POSITIVA e NEGATIVA. Comparar CNPJ só por dígitos.
+- [x] **Passo 4:** mesmo comando → passa.
+- [x] **Passo 5:** commit `feat: classificação e conferência da certidão`.
 
 ### Tarefa 3: Relatório (R7)
 
@@ -100,11 +100,11 @@ def test_classificar(tipo, esperado): assert classificar(tipo) == esperado
 - `salvar_final(caminho: Path, linhas) -> Path` → grava em `relatorio_HHMMSS.xlsx` se bloqueado
 - `carregar(caminho: Path) -> list[Linha]` → `[]` se não existe
 
-- [ ] **Passo 1: testes que falham:** ida e volta `salvar`/`carregar` com CNPJ `00000000000191` preservado como texto; cabeçalhos exatos `Nome, CNPJ, Situação, Número, Emissão, Validade, Código de autenticidade, Arquivo, Observação`; linha `Positiva` com preenchimento diferente da `Negativa`; `PermissionError` simulado em `Workbook.save` → `salvar` devolve `False` e `salvar_final` devolve outro caminho existente.
-- [ ] **Passo 2:** `python -m pytest tests/test_relatorio.py -q` → falha.
-- [ ] **Passo 3:** implementar. Cores: Positiva vermelho claro; Negativa e Positiva com efeito de negativa verde claro; demais amarelo claro.
-- [ ] **Passo 4:** mesmo comando → passa.
-- [ ] **Passo 5:** commit `feat: relatório em Excel`.
+- [x] **Passo 1: testes que falham:** ida e volta `salvar`/`carregar` com CNPJ `00000000000191` preservado como texto; cabeçalhos exatos `Nome, CNPJ, Situação, Número, Emissão, Validade, Código de autenticidade, Arquivo, Observação`; linha `Positiva` com preenchimento diferente da `Negativa`; `PermissionError` simulado em `Workbook.save` → `salvar` devolve `False` e `salvar_final` devolve outro caminho existente.
+- [x] **Passo 2:** `python -m pytest tests/test_relatorio.py -q` → falha.
+- [x] **Passo 3:** implementar. Cores: Positiva vermelho claro; Negativa e Positiva com efeito de negativa verde claro; demais amarelo claro.
+- [x] **Passo 4:** mesmo comando → passa.
+- [x] **Passo 5:** commit `feat: relatório em Excel`.
 
 ### Tarefa 4: Navegação no site (R3, R5, R8)
 
@@ -115,17 +115,17 @@ def test_classificar(tipo, esperado): assert classificar(tipo) == esperado
 - `class FalhaComunicacao(Exception)`, `class Recusa(Exception)`, `class SiteIndisponivel(Exception)`
 - `emitir(page, cnpj: str) -> Resposta`
 
-- [ ] **Passo 1: testes que falham**, com Chromium headless e `page.route` atendendo todas as URLs localmente (rota não prevista = `abort`):
+- [x] **Passo 1: testes que falham**, com Chromium headless e `page.route` atendendo todas as URLs localmente (rota não prevista = `abort`):
   - sucesso → `Resposta` com tipo, número, bytes do PDF e `inexistente=False`
   - primeira resposta com "inexistente", segunda com sucesso → `inexistente=True`
   - `resposta: "1"` com mensagem → `Recusa` com a mensagem
   - HTTP 500 ou JSON inválido → `FalhaComunicacao`
   - HTTP 403 e 429 → `SiteIndisponivel`
   - `conexao.php` indicando sobrecarga (botão desabilitado) → `SiteIndisponivel`
-- [ ] **Passo 2:** `python -m pytest tests/test_site.py -q` → falha.
-- [ ] **Passo 3:** implementar. Recarregar a página a cada CNPJ (renova o token), aguardar `conexao.php`, preencher, clicar e ler a resposta de `dedipe.php`; aceitar os `alert()`; limite de 60 s por espera; erros do Playwright viram `FalhaComunicacao`. PDF baixado com `page.request.get`, só de host terminado em `.maceio.al.gov.br`.
-- [ ] **Passo 4:** mesmo comando → passa.
-- [ ] **Passo 5:** commit `feat: emissão pelo navegador`.
+- [x] **Passo 2:** `python -m pytest tests/test_site.py -q` → falha.
+- [x] **Passo 3:** implementar. Recarregar a página a cada CNPJ (renova o token), aguardar `conexao.php`, preencher, clicar e ler a resposta de `dedipe.php`; aceitar os `alert()`; limite de 60 s por espera; erros do Playwright viram `FalhaComunicacao`. PDF baixado com `page.request.get`, só de host terminado em `.maceio.al.gov.br`.
+- [x] **Passo 4:** mesmo comando → passa.
+- [x] **Passo 5:** commit `feat: emissão pelo navegador`.
 
 ### Tarefa 5: Laço e comando (R1, R6, R8, R9)
 
@@ -134,7 +134,7 @@ def test_classificar(tipo, esperado): assert classificar(tipo) == esperado
 **Interfaces — Consumes:** tudo o que as tarefas 1 a 4 produzem.
 **Produces:** `processar(empresas, pasta: Path, emitir_cnpj: Callable[[str], Resposta], pausar: Callable[[], None]) -> list[Linha]`; `main(argv) -> int` (0 = lista concluída, 1 = interrompida ou erro de entrada).
 
-- [ ] **Passo 1: testes que falham**, com `emitir_cnpj` falso e `conferir_pdf` substituído:
+- [x] **Passo 1: testes que falham**, com `emitir_cnpj` falso e `conferir_pdf` substituído:
   - sucesso → arquivo `11222333000181_POSITIVA.pdf` e linha completa
   - `inexistente=True` → observação contém "Sem cadastro no município"
   - tipo desconhecido → situação "Outra" e texto original na observação
@@ -147,15 +147,15 @@ def test_classificar(tipo, esperado): assert classificar(tipo) == esperado
   - segunda execução no mesmo dia → pula quem tem situação de certidão e PDF existente, tenta os demais
   - outra lista no mesmo dia → linhas anteriores mantidas
   - `main(["naoexiste.xlsx"])` → 1, sem abrir o navegador
-- [ ] **Passo 2:** `python -m pytest tests/test_emitir.py -q` → falha.
-- [ ] **Passo 3:** implementar. Situação no nome do arquivo: `NEGATIVA`, `POSITIVA`, `POSITIVA_EFEITO_NEGATIVA`, `OUTRA`. Progresso no terminal: `[3/50] CNPJ — situação`. Resumo final por situação e caminho do relatório.
-- [ ] **Passo 4:** `python -m pytest -q` → toda a suíte passa.
-- [ ] **Passo 5:** README com instalação, uso, colunas do relatório, limites conhecidos e como desfazer (apagar a pasta do dia). Commit `feat: comando de emissão em lote`.
+- [x] **Passo 2:** `python -m pytest tests/test_emitir.py -q` → falha.
+- [x] **Passo 3:** implementar. Situação no nome do arquivo: `NEGATIVA`, `POSITIVA`, `POSITIVA_EFEITO_NEGATIVA`, `OUTRA`. Progresso no terminal: `[3/50] CNPJ — situação`. Resumo final por situação e caminho do relatório.
+- [x] **Passo 4:** `python -m pytest -q` → toda a suíte passa.
+- [x] **Passo 5:** README com instalação, uso, colunas do relatório, limites conhecidos e como desfazer (apagar a pasta do dia). Commit `feat: comando de emissão em lote`.
 
 ### Tarefa 6: Verificação real
 
-- [ ] **Passo 1:** `python emitir.py --teste` → 5 linhas no relatório; cada certidão com PDF e CNPJ conferidos.
-- [ ] **Passo 2:** repetir o comando → nenhum CNPJ já emitido é consultado de novo.
-- [ ] **Passo 3:** registrar na spec os textos de `tipo` novos, sem dados de clientes. Se algum contrariar R5, corrigir com teste.
-- [ ] **Passo 4:** `git status --ignored` → `.env` e `certidoes/` ignorados. Montar a tabela requisito x implementação x teste.
-- [ ] **Passo 5:** commit `docs: resultado da verificação real`.
+- [x] **Passo 1:** `python emitir.py --teste` → 5 linhas no relatório; cada certidão com PDF e CNPJ conferidos.
+- [x] **Passo 2:** repetir o comando → nenhum CNPJ já emitido é consultado de novo.
+- [x] **Passo 3:** registrar na spec os textos de `tipo` novos, sem dados de clientes. Se algum contrariar R5, corrigir com teste.
+- [x] **Passo 4:** `git status --ignored` → `.env` e `certidoes/` ignorados. Montar a tabela requisito x implementação x teste.
+- [x] **Passo 5:** commit `docs: resultado da verificação real`.
