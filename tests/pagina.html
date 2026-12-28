@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Cópia mínima do formulário e do fluxo da página real -->
+<div id="alert"></div>
+<input id="inscr"><button id="btn-submit" onclick="certidao()">Emitir Certidão</button>
+<script>
+const $ = id => document.getElementById(id);
+fetch('/n/guias/conexao.php?conexao=1&json=1').then(r => r.json()).then(o => {
+    if (o.resposta == 3) { $('alert').innerHTML = '&nbsp;'; }
+    else { $('alert').textContent = 'Serviço em falha no momento.'; $('btn-submit').disabled = true; }
+});
+function certidao(extra) {
+    const ax = $('inscr').value.replace(/\D+/g, '');
+    if (ax === '00000000000191') { alert('O número não corresponde a nenhum tipo reconhecido.'); return; }
+    const payload = { certidao: ax, tipo: 3 };
+    if (extra) payload.inexistente = '1';
+    fetch('/n/ws/dedipe.php', { method: 'POST', body: JSON.stringify(payload) }).then(async r => {
+        if (r.status !== 200) { alert('Falha na comunicação com o serviço.'); return; }
+        let o; try { o = JSON.parse(await r.text()); } catch (_) { alert('Resposta inválida do serviço.'); return; }
+        if (o.resposta == 0) return;
+        if (o.mensagem.includes('inexistente') && extra === undefined) certidao('inexistente');
+        else alert('Falha na solicitação. ' + o.mensagem);
+    });
+}
+</script>
