@@ -1,6 +1,6 @@
 # Emissão em lote da Certidão de Regularidade Fiscal de Maceió
 
-Status: aguardando aprovação
+Status: aprovada em 28/12/2026
 
 ## Objetivo
 Emitir as certidões de uma lista de CNPJs em Excel, salvar os PDFs e gerar um relatório
@@ -64,4 +64,4 @@ com a situação de cada empresa, sem consulta manual uma a uma.
 1. Origem e volume da lista? Excel, sem limite (usuário).
 2. Quem usa? Só o usuário, por enquanto (usuário).
 3. Navegador ou chamadas diretas? Navegador (usuário).
-4. Pausas, tentativas, parada após 5 falhas, nomes de arquivo e colunas: propostas do Claude, a confirmar na aprovação.
+4. Pausas, tentativas, parada após 5 falhas, nomes de arquivo e colunas: propostas do Claude, aprovadas pelo usuário.
