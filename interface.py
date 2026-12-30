@@ -6,10 +6,12 @@ import queue
 import random
 import threading
 import time
+import webbrowser
 from collections import Counter
 from ctypes import wintypes
 from pathlib import Path
 from tkinter import filedialog
+from urllib.parse import quote
 
 import customtkinter as ctk
 
@@ -44,6 +46,7 @@ GRUPOS = {
     "Positiva": "Positiva",
     DEMAIS: "Erro, outra ou não processado",
 }
+WHATSAPP = "https://wa.me/5582998017293?text=" + quote("Olá! Vim pelo programa Certidões de Maceió.")
 LARGURA, ALTURA = 600, 615
 
 
@@ -119,8 +122,16 @@ class Tela(ctk.CTk):
     # --- Construção ---
 
     def _montar(self):
-        ctk.CTkLabel(self, text="Desenvolvido por Romany Melo", font=FONTE_PEQUENA,
-                     text_color=SUAVE).pack(side="bottom", pady=(0, 10))
+        assinatura = ctk.CTkFrame(self, fg_color="transparent")
+        assinatura.pack(side="bottom", pady=(0, 10))
+        ctk.CTkLabel(assinatura, text="Desenvolvido por Romany Melo  ·  ", font=FONTE_PEQUENA,
+                     text_color=SUAVE).pack(side="left")
+        self.whatsapp = ctk.CTkLabel(assinatura, text="Falar no WhatsApp", font=FONTE_PEQUENA,
+                                     text_color=SUAVE, cursor="hand2")
+        self.whatsapp.pack(side="left")
+        self.whatsapp.bind("<Enter>", lambda _: self.whatsapp.configure(text_color=MARCA))
+        self.whatsapp.bind("<Leave>", lambda _: self.whatsapp.configure(text_color=SUAVE))
+        self.whatsapp.bind("<Button-1>", lambda _: webbrowser.open(WHATSAPP))
 
         cabecalho = ctk.CTkFrame(self, fg_color="transparent")
         cabecalho.pack(fill="x", padx=32, pady=(26, 0))

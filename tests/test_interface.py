@@ -168,3 +168,13 @@ def test_estimar(segundos, feitos, total, esperado):
 ])
 def test_centro(area, esperado):
     assert centro(area, 600, 600) == esperado
+
+
+def test_link_do_whatsapp(abrir, monkeypatch):
+    abertos = []
+    monkeypatch.setattr("interface.webbrowser.open", abertos.append)
+    tela = abrir()
+    tela.whatsapp._label.event_generate("<Button-1>")  # o texto, onde o clique cai
+    tela.update()
+    assert abertos == ["https://wa.me/5582998017293?text="
+                       "Ol%C3%A1%21%20Vim%20pelo%20programa%20Certid%C3%B5es%20de%20Macei%C3%B3."]

@@ -42,6 +42,8 @@ no centro do monitor em que está o mouse, descontada a barra de tarefas.
   aceitou. Nada do que o navegador envia é alterado. Se o site passar a recusar, volta a abrir normal.
 - **T9:** executável único para Windows (PyInstaller), pedido em 30/12/2026. Usa o Chrome instalado e
   grava `certidoes/` na pasta do `.exe`. Distribuído em Releases, em repositório público.
+- **T10:** link discreto "Falar no WhatsApp" no rodapé, com mensagem pronta. Número público, autorizado
+  pelo autor.
 - **T8:** o comando `python emitir.py` continua funcionando como antes.
 
 ## Plano

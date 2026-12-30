@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.1.0 - 2026-12-30
+
+- Link "Falar no WhatsApp" discreto no rodapé da tela.
+
 ## 1.0.0 - 2026-12-30
 
 - Emissão em lote da Certidão de Regularidade Fiscal de Maceió a partir de uma planilha de CNPJs.
