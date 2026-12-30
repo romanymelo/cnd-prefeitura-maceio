@@ -42,7 +42,7 @@ GRUPOS = {
     "Positiva": "Positiva",
     DEMAIS: "Erro, outra ou não processado",
 }
-LARGURA, ALTURA = 600, 660
+LARGURA, ALTURA = 600, 615
 
 
 def estimar(segundos, feitos, total):
