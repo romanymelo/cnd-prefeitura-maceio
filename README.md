@@ -9,13 +9,24 @@ Precisa de Python 3.12 e Google Chrome.
 
     python -m pip install -r requirements.txt
 
-## Uso
+## Uso pela tela
+
+![Tela do programa](docs/tela.png)
+
+1. Dê dois cliques em `Abrir Certidões.bat`.
+2. Clique em **Escolher planilha** e selecione o `.xlsx` com os CNPJs.
+3. Clique em **Emitir certidões**. O Chrome abre minimizado na barra de tarefas; não o feche.
+4. No fim, use **Abrir relatório** ou **Abrir pasta**.
+
+**Parar**, ou fechar a janela durante a emissão, conclui o CNPJ atual e salva o relatório antes de sair.
+
+## Uso pelo terminal
 
     python emitir.py clientes.xlsx
     python emitir.py --teste          (usa as linhas "CNPJ1: ..." do .env)
 
 A planilha precisa da coluna `CNPJ` na primeira linha da primeira aba. A coluna `Nome` é opcional.
-O Chrome abre sozinho; não feche a janela. Para interromper, use Ctrl+C.
+O Chrome abre minimizado; não feche a janela. Para interromper, use Ctrl+C.
 
 Tudo fica em `certidoes/AAAA-MM-DD/`: os PDFs e o `relatorio.xlsx`.
 
@@ -25,10 +36,10 @@ usa a razão social impressa na certidão.
 ## Primeiro teste
 
 1. Crie `clientes.xlsx` na pasta do projeto, com as colunas `CNPJ` e `Nome` e poucos CNPJs.
-2. Feche a planilha, abra o terminal na pasta do projeto e rode `python emitir.py clientes.xlsx`.
-3. Acompanhe no terminal: cada CNPJ leva cerca de 10 segundos.
+2. Feche a planilha, abra a tela, escolha o arquivo e clique em **Emitir certidões**.
+3. Acompanhe na tela: cada CNPJ leva cerca de 10 segundos.
 4. Abra o `relatorio.xlsx` na pasta do dia e compare algumas linhas com os PDFs.
-5. Rode o mesmo comando de novo: nada deve ser consultado outra vez.
+5. Escolha a mesma planilha e emita de novo: nada deve ser consultado outra vez.
 
 Na primeira lista grande, comece com 20 a 30 CNPJs: não se sabe se o site limita o volume.
 
@@ -56,6 +67,7 @@ com o nome da empresa. A validade também é menor (30 dias no caso visto).
 
 ## Limites
 
+- O site recusa o Chrome invisível (HTTP 403); por isso ele abre minimizado.
 - CNPJ alfanumérico não é aceito pelo site.
 - A validade nem sempre conta a partir de hoje: o site pode devolver uma certidão ainda válida,
   emitida antes. Use a coluna Validade.
@@ -69,7 +81,7 @@ com o nome da empresa. A validade também é menor (30 dias no caso visto).
 | "A primeira linha da planilha precisa ter uma coluna CNPJ" | Corrija o título da coluna |
 | "Serviço indisponível" | Tente mais tarde; o site sugere após as 16h |
 | "O site bloqueou o acesso" | Espere e rode de novo depois, com uma lista menor |
-| Chrome fechado sem querer | Use Ctrl+C e rode de novo; o que foi emitido fica salvo |
+| Chrome fechado sem querer | Clique em Parar (ou Ctrl+C no terminal) e emita de novo; o que foi emitido fica salvo |
 | Erro ao abrir o relatório após queda de energia | Apague só o `relatorio.xlsx` do dia; as certidões serão pedidas de novo |
 
 ## Dados de clientes

@@ -1,6 +1,6 @@
 # Tela para emissão de certidões
 
-Status: aguardando aprovação. Complementa `2026-12-28-emissao-certidoes-design.md`.
+Status: aprovado em 30/12/2026. Complementa `2026-12-28-emissao-certidoes-design.md`.
 
 ## Objetivo
 Escolher a planilha e emitir as certidões sem usar o terminal. Uso de uma pessoa, no próprio computador.
@@ -9,7 +9,8 @@ Escolher a planilha e emitir as certidões sem usar o terminal. Uso de uma pesso
 edição da planilha, agendamento e executável `.exe`.
 
 ## Abordagens
-- **A. customtkinter (escolhida):** mesma biblioteca e visual do Ajustador SPED; abre com dois cliques.
+- **A. customtkinter (escolhida):** mesma biblioteca e visual do Ajustador SPED; abre com dois cliques em
+  `Abrir Certidões.bat` (neste Windows, `.pyw` não está associado ao Python).
 - **B. Página local no navegador:** exigiria servidor e outra janela de navegador, sem ganho aqui.
 
 ## Tela
@@ -45,7 +46,7 @@ Cores, fontes, cartões e botão âmbar do Ajustador SPED. Janela de 600 px de l
    informa o motivo da parada; função `executar(empresas, ...)` com o navegador, usada pelo comando e
    pela tela. → verificar: testes novos de T3, T5 e T8 falham e passam; suíte completa.
 2. **Chrome minimizado** (`site_maceio.py`): `abrir_navegador(playwright)`. → verificar: teste e uma emissão real.
-3. **Tela** (`tela.pyw`): emissão em segundo plano, com mensagens por fila. → verificar: testes de T1 a T6
+3. **Tela** (`interface.py`, aberta por `tela.pyw`): emissão em segundo plano, com mensagens por fila. → verificar: testes de T1 a T6
    com emissor falso; captura da janela vazia, em andamento, concluída e com erro.
 4. **Entrega:** emissão real pela tela com os CNPJs de teste, README com a imagem, ficha e tabela
    requisito x implementação x teste.

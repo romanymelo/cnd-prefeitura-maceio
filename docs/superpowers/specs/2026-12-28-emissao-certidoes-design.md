@@ -39,7 +39,7 @@ com a situação de cada empresa, sem consulta manual uma a uma.
 - **R2 Validação:** remove pontuação, repõe zeros à esquerda perdidos pelo Excel e confere os
   dígitos. Inválido vai para o relatório sem consulta. Repetido é consultado uma vez.
   CNPJ alfanumérico é marcado "não aceito pelo site", pois a página descarta as letras.
-- **R3 Emissão:** Chrome visível, um CNPJ por vez, pausa aleatória de 5 a 10 segundos.
+- **R3 Emissão:** Chrome minimizado (T7 da spec da tela), um CNPJ por vez, pausa aleatória de 5 a 10 segundos.
   O modo invisível (headless) foi testado em 30/12/2026 e o site respondeu HTTP 403; não será disfarçado.
 - **R4 Conferência:** só conta como emitida se o arquivo for PDF e contiver o CNPJ pedido.
 - **R5 Situação:** Negativa, Positiva, Positiva com efeito de negativa, Negativa (sem cadastro), ou Outra (com o texto
