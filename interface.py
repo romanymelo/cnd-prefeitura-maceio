@@ -1,4 +1,5 @@
 """Tela de emissão, com o visual do Ajustador SPED."""
+import ctypes
 import math
 import os
 import queue
@@ -6,6 +7,7 @@ import random
 import threading
 import time
 from collections import Counter
+from ctypes import wintypes
 from pathlib import Path
 from tkinter import filedialog
 
@@ -54,6 +56,31 @@ def estimar(segundos, feitos, total):
     return f"faltam cerca de {math.ceil(restante / 60)} min"
 
 
+def centro(area, largura, altura):
+    esquerda, topo, direita, base = area
+    return (esquerda + (direita - esquerda - largura) // 2,
+            max(topo, topo + (base - topo - altura) // 2))
+
+
+class _InfoMonitor(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+
+
+def _area_do_monitor_do_mouse():
+    """Área do monitor onde está o mouse, sem a barra de tarefas."""
+    user32 = ctypes.WinDLL("user32")
+    user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+    user32.MonitorFromPoint.restype = wintypes.HMONITOR
+    user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(_InfoMonitor)]
+    ponto = wintypes.POINT()
+    user32.GetCursorPos(ctypes.byref(ponto))
+    info = _InfoMonitor(cbSize=ctypes.sizeof(_InfoMonitor))
+    user32.GetMonitorInfoW(user32.MonitorFromPoint(ponto, 2), ctypes.byref(info))  # 2 = mais próximo
+    r = info.rcWork
+    return r.left, r.top, r.right, r.bottom
+
+
 def _plural(n, singular, plural):
     return f"{n} {singular if n == 1 else plural}"
 
@@ -73,11 +100,21 @@ class Tela(ctk.CTk):
 
         self.title("Certidões de Maceió")
         self.resizable(False, False)
-        x = (self.winfo_screenwidth() - LARGURA) // 2
-        y = max((self.winfo_screenheight() - ALTURA) // 2 - 30, 0)
-        self.geometry(f"{LARGURA}x{ALTURA}+{x}+{y}")
+        self.geometry(f"{LARGURA}x{ALTURA}")
         self.protocol("WM_DELETE_WINDOW", self.fechar)
         self._montar()
+        self._centralizar()
+
+    def _centralizar(self):
+        # Transparente até ir para o lugar. O tamanho real inclui a borda e a escala do Windows.
+        self.attributes("-alpha", 0)
+        self.update()
+        r = wintypes.RECT()
+        ctypes.WinDLL("user32").GetWindowRect(wintypes.HWND(int(self.wm_frame(), 16)), ctypes.byref(r))
+        x, y = centro(_area_do_monitor_do_mouse(), r.right - r.left, r.bottom - r.top)
+        self.wm_geometry(f"+{x}+{y}")
+        self.update()
+        self.attributes("-alpha", 1)
 
     # --- Construção ---
 

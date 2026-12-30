@@ -14,7 +14,8 @@ edição da planilha, agendamento e executável `.exe`.
 - **B. Página local no navegador:** exigiria servidor e outra janela de navegador, sem ganho aqui.
 
 ## Tela
-Cores, fontes, cartões e botão âmbar do Ajustador SPED. Janela de 600 px de largura, sem redimensionar.
+Cores, fontes, cartões e botão âmbar do Ajustador SPED. Janela de 600 x 615 px, sem redimensionar, aberta
+no centro do monitor em que está o mouse, descontada a barra de tarefas.
 
     Certidões de Maceió   CNPJ
     Emite a certidão de regularidade fiscal de cada empresa da planilha.

@@ -4,7 +4,7 @@ import time
 import pytest
 from openpyxl import Workbook
 
-from interface import Tela, estimar
+from interface import Tela, centro, estimar
 from relatorio import Linha
 
 A, B = "11222333000181", "00000000000191"
@@ -159,3 +159,12 @@ def test_erro_inesperado_nao_trava_a_tela(abrir, planilha):
 ])
 def test_estimar(segundos, feitos, total, esperado):
     assert estimar(segundos, feitos, total) == esperado
+
+
+@pytest.mark.parametrize("area,esperado", [
+    ((0, 0, 1920, 1040), (660, 220)),
+    ((-1920, 0, 0, 1040), (-1260, 220)),       # monitor à esquerda do principal
+    ((0, 0, 1000, 500), (200, 0)),             # tela baixa: a barra de título continua visível
+])
+def test_centro(area, esperado):
+    assert centro(area, 600, 600) == esperado
