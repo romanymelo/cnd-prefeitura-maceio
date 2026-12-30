@@ -13,6 +13,8 @@ class PdfInvalido(Exception):
 
 def classificar(tipo):
     tipo = tipo.upper()
+    if "CADASTRO INEXISTENTE" in tipo:
+        return "Negativa (sem cadastro)"
     if "POSITIVA" in tipo and "NEGATIVA" in tipo:
         return "Positiva com efeito de negativa"
     if "POSITIVA" in tipo:

@@ -23,7 +23,10 @@ com a situação de cada empresa, sem consulta manual uma a uma.
   `arquivo` (URL do PDF), `numero`, `tipo`, `inscricao`.
 - `tipo` observado: `CERTIDAO POSITIVA CONTRIBUINTE GERAL`. Negativas também foram
   emitidas e classificadas corretamente. Em 30/12/2026 foi vista
-  `CERTIDAO POSITIVA EFEITO NEGATIVA CONTRIBUINTE GERAL`. Ainda não visto: "inexistente".
+  `CERTIDAO POSITIVA EFEITO NEGATIVA CONTRIBUINTE GERAL`. Para CNPJ sem cadastro, a primeira resposta é
+  "Número Cadastro inexistente" e o reenvio devolve `CERTIDÃO CADASTRO INEXISTENTE`. Esse PDF é uma
+  "certidão negativa de débitos para cadastro inexistente", sem razão social e com validade de 30 dias
+  no caso visto.
 - O site pode devolver uma certidão ainda válida emitida antes, com a data e a validade originais.
 - Falhas aparecem em `alert()`. Se a mensagem contém "inexistente", a página reenvia
   sozinha o pedido com `inexistente: "1"`.
@@ -38,7 +41,7 @@ com a situação de cada empresa, sem consulta manual uma a uma.
   CNPJ alfanumérico é marcado "não aceito pelo site", pois a página descarta as letras.
 - **R3 Emissão:** Chrome visível, um CNPJ por vez, pausa aleatória de 5 a 10 segundos.
 - **R4 Conferência:** só conta como emitida se o arquivo for PDF e contiver o CNPJ pedido.
-- **R5 Situação:** Negativa, Positiva, Positiva com efeito de negativa, ou Outra (com o texto
+- **R5 Situação:** Negativa, Positiva, Positiva com efeito de negativa, Negativa (sem cadastro), ou Outra (com o texto
   original). "Positiva com efeito de negativa" é testada antes das demais. O resultado do
   reenvio "inexistente" recebe a marca "Sem cadastro no município".
 - **R6 Arquivos:** `certidoes/AAAA-MM-DD/NOME_CNPJ_SITUACAO.pdf`, com a data de início da execução.

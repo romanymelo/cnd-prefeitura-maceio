@@ -39,11 +39,13 @@ Na primeira lista grande, comece com 20 a 30 CNPJs: não se sabe se o site limit
 | Negativa | Sem débito |
 | Positiva com efeito de negativa | Tem débito, mas vale como negativa |
 | Positiva | Tem débito: **não** comprova regularidade |
+| Negativa (sem cadastro) | Sem débito porque o CNPJ não tem cadastro em Maceió; em amarelo, para você conferir |
 | Outra | Texto desconhecido; veja a Observação e o PDF |
 | Erro | Não emitida; motivo na Observação |
 | Não processado | O robô parou antes de chegar neste CNPJ |
 
-"Sem cadastro no município" na Observação indica que o site não achou cadastro para o CNPJ.
+A certidão de CNPJ sem cadastro não traz a razão social: preencha a coluna `Nome` para o arquivo sair
+com o nome da empresa. A validade também é menor (30 dias no caso visto).
 
 ## Comportamento
 
@@ -57,7 +59,6 @@ Na primeira lista grande, comece com 20 a 30 CNPJs: não se sabe se o site limit
 - CNPJ alfanumérico não é aceito pelo site.
 - A validade nem sempre conta a partir de hoje: o site pode devolver uma certidão ainda válida,
   emitida antes. Use a coluna Validade.
-- O caso "sem cadastro" só foi testado com simulação. Confira o PDF na primeira vez que aparecer.
 - CNPJ com múltiplos vínculos pode ser recusado e exigir emissão manual.
 
 ## Problemas comuns

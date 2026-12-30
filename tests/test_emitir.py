@@ -46,8 +46,9 @@ def test_sucesso(tmp_path):
 
 
 def test_inexistente(tmp_path):
-    [l] = rodar(tmp_path, Emissor(Resposta("CERTIDAO NEGATIVA", "1", b"%PDF-", True)), A)
-    assert l.situacao == "Negativa" and "Sem cadastro no município" in l.observacao
+    [l] = rodar(tmp_path, Emissor(Resposta("CERTIDÃO CADASTRO INEXISTENTE", "1", b"%PDF-", True)), A)
+    assert (l.situacao, l.observacao, l.arquivo) == (
+        "Negativa (sem cadastro)", "Sem cadastro no município", f"Nome_{A}_NEGATIVA_SEM_CADASTRO.pdf")
 
 
 def test_tipo_desconhecido(tmp_path):

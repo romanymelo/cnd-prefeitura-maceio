@@ -25,7 +25,8 @@ TENTATIVAS = 3
 MAX_FALHAS_SEGUIDAS = 5
 NAO_PROCESSADO = "Não processado"
 SUFIXOS = {"Negativa": "NEGATIVA", "Positiva": "POSITIVA",
-           "Positiva com efeito de negativa": "POSITIVA_EFEITO_NEGATIVA", "Outra": "OUTRA"}
+           "Positiva com efeito de negativa": "POSITIVA_EFEITO_NEGATIVA",
+           "Negativa (sem cadastro)": "NEGATIVA_SEM_CADASTRO", "Outra": "OUTRA"}
 
 
 def _nome_arquivo(linha, situacao):
