@@ -19,6 +19,16 @@ O Chrome abre sozinho; não feche a janela. Para interromper, use Ctrl+C.
 
 Tudo fica em `certidoes/AAAA-MM-DD/`: os PDFs e o `relatorio.xlsx`.
 
+## Primeiro teste
+
+1. Crie `clientes.xlsx` na pasta do projeto, com as colunas `CNPJ` e `Nome` e poucos CNPJs.
+2. Feche a planilha, abra o terminal na pasta do projeto e rode `python emitir.py clientes.xlsx`.
+3. Acompanhe no terminal: cada CNPJ leva cerca de 10 segundos.
+4. Abra o `relatorio.xlsx` na pasta do dia e compare algumas linhas com os PDFs.
+5. Rode o mesmo comando de novo: nada deve ser consultado outra vez.
+
+Na primeira lista grande, comece com 20 a 30 CNPJs: não se sabe se o site limita o volume.
+
 ## Situações no relatório
 
 | Situação | Significado |
@@ -42,7 +52,26 @@ Tudo fica em `certidoes/AAAA-MM-DD/`: os PDFs e o `relatorio.xlsx`.
 ## Limites
 
 - CNPJ alfanumérico não é aceito pelo site.
+- A validade nem sempre conta a partir de hoje: o site pode devolver uma certidão ainda válida,
+  emitida antes. Use a coluna Validade.
+- Os casos "positiva com efeito de negativa" e "sem cadastro" só foram testados com simulação.
+  Confira o PDF na primeira vez que aparecerem.
 - CNPJ com múltiplos vínculos pode ser recusado e exigir emissão manual.
+
+## Problemas comuns
+
+| Problema | O que fazer |
+|---|---|
+| "Sem acesso ao arquivo" | Feche a planilha no Excel e rode de novo |
+| "A primeira linha da planilha precisa ter uma coluna CNPJ" | Corrija o título da coluna |
+| "Serviço indisponível" | Tente mais tarde; o site sugere após as 16h |
+| "O site bloqueou o acesso" | Espere e rode de novo depois, com uma lista menor |
+| Chrome fechado sem querer | Use Ctrl+C e rode de novo; o que foi emitido fica salvo |
+| Erro ao abrir o relatório após queda de energia | Apague só o `relatorio.xlsx` do dia; as certidões serão pedidas de novo |
+
+## Dados de clientes
+
+O `.env`, as planilhas e a pasta `certidoes/` ficam só no computador, fora do Git. Não os envie ao GitHub.
 
 ## Desfazer
 
