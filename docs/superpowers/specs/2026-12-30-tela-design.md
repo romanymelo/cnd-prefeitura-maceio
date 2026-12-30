@@ -6,7 +6,7 @@ Status: aprovado em 30/12/2026. Complementa `2026-12-28-emissao-certidoes-design
 Escolher a planilha e emitir as certidões sem usar o terminal. Uso de uma pessoa, no próprio computador.
 
 **Fora do escopo:** lista de empresas na tela, consulta a dias anteriores, avisos de vencimento,
-edição da planilha, agendamento e executável `.exe`.
+edição da planilha e agendamento.
 
 ## Abordagens
 - **A. customtkinter (escolhida):** mesma biblioteca e visual do Ajustador SPED; abre com dois cliques em
@@ -40,6 +40,8 @@ no centro do monitor em que está o mouse, descontada a barra de tarefas.
 - **T6:** ao terminar, liberar "Abrir relatório" e "Abrir pasta". Os arquivos ficam onde já ficam hoje.
 - **T7:** o Chrome abre minimizado, na tela e no comando (muda a R3). Testado em 30/12/2026: o site
   aceitou. Nada do que o navegador envia é alterado. Se o site passar a recusar, volta a abrir normal.
+- **T9:** executável único para Windows (PyInstaller), pedido em 30/12/2026. Usa o Chrome instalado e
+  grava `certidoes/` na pasta do `.exe`. Distribuído em Releases, em repositório público.
 - **T8:** o comando `python emitir.py` continua funcionando como antes.
 
 ## Plano

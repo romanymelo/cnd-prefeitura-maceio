@@ -4,3 +4,8 @@ certidoes/
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Saída do PyInstaller (o .exe vai para a página de Releases)
+build/
+dist/
+*.exe

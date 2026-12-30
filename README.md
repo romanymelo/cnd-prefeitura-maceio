@@ -3,24 +3,35 @@
 Lê CNPJs de uma planilha, emite a Certidão de Regularidade Fiscal de cada um no site da
 prefeitura, salva os PDFs e gera um relatório em Excel.
 
-## Instalação
-
-Precisa de Python 3.12 e Google Chrome.
-
-    python -m pip install -r requirements.txt
-
-## Uso pela tela
-
 ![Tela do programa](docs/tela.png)
 
-1. Dê dois cliques em `Abrir Certidões.bat`.
+Projeto independente, sem vínculo com a Prefeitura de Maceió. Usa apenas a página pública de emissão.
+
+## Instalação
+
+Precisa do Google Chrome instalado. Não precisa de Python.
+
+1. Baixe o `Certidoes-Maceio.exe` na página de [Releases](../../releases).
+2. Coloque-o em uma pasta só dele, como `Documentos\Certidoes`. Os resultados são gravados ao lado do programa.
+
+O programa não tem assinatura digital, então o Windows pode exibir um aviso na primeira vez.
+
+## Uso
+
+1. Abra o `Certidoes-Maceio.exe`. Ele leva alguns segundos para aparecer.
 2. Clique em **Escolher planilha** e selecione o `.xlsx` com os CNPJs.
 3. Clique em **Emitir certidões**. O Chrome abre minimizado na barra de tarefas; não o feche.
 4. No fim, use **Abrir relatório** ou **Abrir pasta**.
 
 **Parar**, ou fechar a janela durante a emissão, conclui o CNPJ atual e salva o relatório antes de sair.
 
-## Uso pelo terminal
+## Rodar pelo código
+
+Requer Python 3.12.
+
+    python -m pip install -r requirements.txt
+
+Para abrir a tela, dê dois cliques em `Abrir Certidões.bat`. Pelo terminal:
 
     python emitir.py clientes.xlsx
     python emitir.py --teste          (usa as linhas "CNPJ1: ..." do .env)
@@ -28,7 +39,7 @@ Precisa de Python 3.12 e Google Chrome.
 A planilha precisa da coluna `CNPJ` na primeira linha da primeira aba. A coluna `Nome` é opcional.
 O Chrome abre minimizado; não feche a janela. Para interromper, use Ctrl+C.
 
-Tudo fica em `certidoes/AAAA-MM-DD/`: os PDFs e o `relatorio.xlsx`.
+Tudo fica em `certidoes/AAAA-MM-DD/`, ao lado do programa: os PDFs e o `relatorio.xlsx`.
 
 Os PDFs se chamam `NOME_CNPJ_SITUACAO.pdf`. O nome vem da coluna `Nome`; se estiver vazia, o robô
 usa a razão social impressa na certidão.
@@ -91,6 +102,17 @@ O `.env`, as planilhas e a pasta `certidoes/` ficam só no computador, fora do G
 ## Desfazer
 
 Nada é alterado fora da pasta `certidoes`. Para refazer um dia, apague a pasta dele.
+
+## Gerar o executável
+
+Use um ambiente limpo; com outras bibliotecas instaladas, o arquivo fica muito maior.
+
+    python -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
+    .venv\Scripts\python -m PyInstaller --noconfirm --clean certidoes_maceio.spec
+
+O `.exe` sai em `dist/` e não vai para o repositório: anexe-o a uma nova [Release](../../releases/new)
+com a tag da versão (veja o [CHANGELOG](CHANGELOG.md)).
 
 ## Testes
 

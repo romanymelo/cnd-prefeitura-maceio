@@ -20,7 +20,13 @@ from entrada import ErroEntrada, ler_env, ler_excel
 from relatorio import Linha, carregar, salvar, salvar_final
 from site_maceio import FalhaComunicacao, Recusa, SiteIndisponivel
 
-RAIZ = Path(__file__).parent
+
+def raiz():
+    """Pasta do programa; no executável, a pasta onde está o .exe."""
+    return Path(sys.executable if getattr(sys, "frozen", False) else __file__).parent
+
+
+RAIZ = raiz()
 TENTATIVAS = 3
 PAUSA = (5, 10)  # segundos
 MAX_FALHAS_SEGUIDAS = 5

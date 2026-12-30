@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 import emitir as cmd
@@ -197,3 +199,10 @@ def test_emitidas_da_lista(tmp_path):
     rodar(tmp_path, Emissor(POSITIVA, Recusa("x")), A, B)
     assert [l.cnpj for l in cmd.ja_emitidas([Empresa(A), Empresa(B), Empresa(C)], tmp_path)] == [A]
     assert cmd.ja_emitidas([Empresa(A)], tmp_path / "vazia") == []
+
+
+def test_raiz_no_executavel(monkeypatch):
+    assert cmd.raiz() == Path(cmd.__file__).parent
+    monkeypatch.setattr(cmd.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(cmd.sys, "executable", r"C:\Programas\Certidoes.exe")
+    assert cmd.raiz() == Path(r"C:\Programas")
