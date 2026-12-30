@@ -30,6 +30,17 @@ class SiteIndisponivel(Exception):
     """Bloqueio ou serviço fora do ar: o robô deve parar."""
 
 
+def abrir_navegador(playwright):
+    """Abre o Chrome minimizado. O site recusa o modo invisível (headless)."""
+    navegador = playwright.chromium.launch(channel="chrome", headless=False)
+    page = navegador.new_page()
+    cdp = page.context.new_cdp_session(page)
+    janela = cdp.send("Browser.getWindowForTarget")["windowId"]
+    cdp.send("Browser.setWindowBounds", {"windowId": janela, "bounds": {"windowState": "minimized"}})
+    cdp.detach()
+    return navegador, page
+
+
 def _conferir_status(status):
     if status in (403, 429):
         raise SiteIndisponivel(f"O site bloqueou o acesso (HTTP {status})")

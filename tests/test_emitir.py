@@ -157,3 +157,43 @@ def test_sem_nome_usa_a_razao_social_do_pdf(tmp_path, monkeypatch):
 def test_sem_nome_em_lugar_nenhum(tmp_path):
     [l] = cmd.processar([Empresa(A)], tmp_path, Emissor(POSITIVA), lambda: None)
     assert l.arquivo == f"{A}_POSITIVA.pdf"
+
+
+def test_avisa_cada_avanco(tmp_path):
+    avancos = []
+    cmd.processar([Empresa(A), Empresa(B)], tmp_path, Emissor(POSITIVA), lambda: None,
+                  ao_avancar=lambda feitos, total, l: avancos.append((feitos, total, l.situacao)))
+    assert avancos == [(1, 2, "Positiva"), (2, 2, "Positiva")]
+
+
+def test_parar_conclui_o_atual_e_marca_o_restante(tmp_path):
+    emissor, motivos = Emissor(POSITIVA), []
+    linhas = cmd.processar([Empresa(c) for c in (A, B, C)], tmp_path, emissor, lambda: None,
+                           ao_parar=motivos.append, deve_parar=lambda: len(emissor.chamadas) == 1)
+    assert situacoes(linhas) == ["Positiva", "Não processado", "Não processado"]
+    assert carregar(tmp_path / "relatorio.xlsx") == linhas
+    assert motivos == ["Interrompido por você."]
+
+
+def test_parar_nao_insiste_nas_tentativas(tmp_path):
+    emissor = Emissor(FalhaComunicacao("x"))
+    cmd.processar([Empresa(A)], tmp_path, emissor, lambda: None,
+                  deve_parar=lambda: len(emissor.chamadas) == 1)
+    assert len(emissor.chamadas) == 1
+
+
+@pytest.mark.parametrize("erro,trecho", [
+    (SiteIndisponivel("O site bloqueou o acesso"), "bloqueou"),
+    (FalhaComunicacao("x"), "5 falhas"),
+])
+def test_informa_o_motivo_da_parada(tmp_path, erro, trecho):
+    motivos = []
+    cmd.processar([Empresa(str(n) * 14) for n in range(1, 8)], tmp_path, Emissor(erro),
+                  lambda: None, ao_parar=motivos.append)
+    assert len(motivos) == 1 and trecho in motivos[0]
+
+
+def test_emitidas_da_lista(tmp_path):
+    rodar(tmp_path, Emissor(POSITIVA, Recusa("x")), A, B)
+    assert [l.cnpj for l in cmd.ja_emitidas([Empresa(A), Empresa(B), Empresa(C)], tmp_path)] == [A]
+    assert cmd.ja_emitidas([Empresa(A)], tmp_path / "vazia") == []

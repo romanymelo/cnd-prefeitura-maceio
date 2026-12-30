@@ -22,6 +22,7 @@ from site_maceio import FalhaComunicacao, Recusa, SiteIndisponivel
 
 RAIZ = Path(__file__).parent
 TENTATIVAS = 3
+PAUSA = (5, 10)  # segundos
 MAX_FALHAS_SEGUIDAS = 5
 NAO_PROCESSADO = "Não processado"
 SUFIXOS = {"Negativa": "NEGATIVA", "Positiva": "POSITIVA",
@@ -51,12 +52,12 @@ def _preencher(linha, resposta, pasta):
     linha.emissao, linha.validade, linha.codigo = dados["emissao"], dados["validade"], dados["codigo"]
 
 
-def _emitir_com_tentativas(cnpj, emitir_cnpj, pausar):
+def _emitir_com_tentativas(cnpj, emitir_cnpj, pausar, deve_parar):
     for tentativa in range(1, TENTATIVAS + 1):
         try:
             return emitir_cnpj(cnpj)
         except FalhaComunicacao:
-            if tentativa == TENTATIVAS:
+            if tentativa == TENTATIVAS or deve_parar():
                 raise
             pausar()
 
@@ -66,14 +67,28 @@ def _anteriores(pasta):
     return carregar(relatorios[-1]) if relatorios else []
 
 
-def processar(empresas, pasta, emitir_cnpj, pausar):
+def _emitida(linha, pasta):
+    return bool(linha) and linha.situacao in SUFIXOS and (pasta / linha.arquivo).is_file()
+
+
+def ja_emitidas(empresas, pasta):
+    """Linhas do relatório do dia que não serão consultadas de novo."""
+    linhas = {l.cnpj: l for l in _anteriores(pasta)}
+    return [linhas[e.cnpj] for e in empresas if _emitida(linhas.get(e.cnpj), pasta)]
+
+
+def _mostrar_avanco(feitos, total, linha):
+    print(f"[{feitos}/{total}] {linha.cnpj} — {linha.situacao} {linha.observacao}".rstrip())
+
+
+def processar(empresas, pasta, emitir_cnpj, pausar, ao_avancar=_mostrar_avanco,
+              avisar=print, ao_parar=print, deve_parar=lambda: False):
     pasta.mkdir(parents=True, exist_ok=True)
     relatorio = pasta / "relatorio.xlsx"
     linhas = {l.cnpj: l for l in _anteriores(pasta)}
     pendentes = []
     for e in empresas:
-        antiga = linhas.get(e.cnpj)
-        if antiga and antiga.situacao in SUFIXOS and (pasta / antiga.arquivo).is_file():
+        if _emitida(linhas.get(e.cnpj), pasta):
             continue
         if e.erro:
             linhas[e.cnpj] = Linha(e.nome, e.cnpj, "Erro", observacao=e.erro)
@@ -86,8 +101,11 @@ def processar(empresas, pasta, emitir_cnpj, pausar):
         for i, linha in enumerate(pendentes, 1):
             if i > 1:
                 pausar()
+            if deve_parar():
+                raise KeyboardInterrupt
             try:
-                _preencher(linha, _emitir_com_tentativas(linha.cnpj, emitir_cnpj, pausar), pasta)
+                resposta = _emitir_com_tentativas(linha.cnpj, emitir_cnpj, pausar, deve_parar)
+                _preencher(linha, resposta, pasta)
                 falhas = 0
             except FalhaComunicacao as e:
                 linha.situacao, linha.observacao = "Erro", str(e)
@@ -95,19 +113,36 @@ def processar(empresas, pasta, emitir_cnpj, pausar):
             except (Recusa, PdfInvalido) as e:
                 linha.situacao, linha.observacao = "Erro", str(e)
                 falhas = 0
-            print(f"[{i}/{len(pendentes)}] {linha.cnpj} — {linha.situacao} {linha.observacao}".rstrip())
+            ao_avancar(i, len(pendentes), linha)
             if not salvar(relatorio, list(linhas.values())):
-                print("  Aviso: relatório aberto no Excel; tento gravar de novo no próximo CNPJ.")
+                avisar("Aviso: relatório aberto no Excel; tento gravar de novo no próximo CNPJ.")
             if falhas == MAX_FALHAS_SEGUIDAS:
-                print(f"Parei: {falhas} falhas de comunicação seguidas.")
+                ao_parar(f"Parei: {falhas} falhas de comunicação seguidas.")
                 break
     except SiteIndisponivel as e:
-        print(f"Parei: {e}.")
+        ao_parar(f"Parei: {e}.")
     except KeyboardInterrupt:
-        print("Interrompido por você.")
+        ao_parar("Interrompido por você.")
     finally:
         salvar(relatorio, list(linhas.values()))
     return list(linhas.values())
+
+
+def pasta_do_dia():
+    return RAIZ / "certidoes" / f"{date.today():%Y-%m-%d}"
+
+
+def executar(empresas, pausar, **avisos):
+    """Emite a lista pelo navegador. Devolve as linhas da lista e o caminho do relatório."""
+    pasta = pasta_do_dia()
+    with sync_playwright() as p:
+        navegador, page = site_maceio.abrir_navegador(p)
+        linhas = processar(empresas, pasta, lambda cnpj: site_maceio.emitir(page, cnpj),
+                           pausar, **avisos)
+        navegador.close()
+    caminho = salvar_final(pasta / "relatorio.xlsx", linhas)
+    da_lista = {e.cnpj for e in empresas}
+    return [l for l in linhas if l.cnpj in da_lista], caminho
 
 
 def main(argv=None):
@@ -125,17 +160,8 @@ def main(argv=None):
         print("Nenhum CNPJ encontrado na lista.")
         return 1
 
-    pasta = RAIZ / "certidoes" / f"{date.today():%Y-%m-%d}"
-    with sync_playwright() as p:
-        navegador = p.chromium.launch(channel="chrome", headless=False)
-        page = navegador.new_page()
-        linhas = processar(empresas, pasta, lambda cnpj: site_maceio.emitir(page, cnpj),
-                           lambda: time.sleep(random.uniform(5, 10)))
-        navegador.close()
-
-    caminho = salvar_final(pasta / "relatorio.xlsx", linhas)
-    da_lista = {e.cnpj for e in empresas}
-    resumo = Counter(l.situacao for l in linhas if l.cnpj in da_lista)
+    linhas, caminho = executar(empresas, lambda: time.sleep(random.uniform(*PAUSA)))
+    resumo = Counter(l.situacao for l in linhas)
     print("\nResumo: " + ", ".join(f"{s}: {n}" for s, n in resumo.items()))
     print(f"Relatório: {caminho}")
     return 1 if NAO_PROCESSADO in resumo else 0

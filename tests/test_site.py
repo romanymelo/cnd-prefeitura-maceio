@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -121,3 +123,18 @@ def test_baixar():
         site_maceio._baixar(PaginaFalsa(403), url)
     with pytest.raises(FalhaComunicacao, match="endereço"):
         site_maceio._baixar(PaginaFalsa(200), "https://maceio.al.gov.br.exemplo.com/c.pdf")
+
+
+def test_chrome_abre_minimizado():
+    codigo = (
+        "from playwright.sync_api import sync_playwright\n"
+        "import site_maceio\n"
+        "with sync_playwright() as p:\n"
+        "    navegador, page = site_maceio.abrir_navegador(p)\n"
+        "    cdp = page.context.new_cdp_session(page)\n"
+        "    print(cdp.send('Browser.getWindowForTarget')['bounds']['windowState'])\n"
+        "    navegador.close()\n")
+    # Outro processo: o Playwright não aceita duas sessões síncronas no mesmo.
+    r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True,
+                       cwd=Path(__file__).parent.parent, timeout=60)
+    assert r.stdout.strip() == "minimized", r.stderr
