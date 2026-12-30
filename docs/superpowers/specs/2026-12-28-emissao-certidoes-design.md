@@ -22,7 +22,8 @@ com a situação de cada empresa, sem consulta manual uma a uma.
 - A emissão responde JSON de `/n/ws/dedipe.php`: `resposta` ("0" = sucesso), `mensagem`,
   `arquivo` (URL do PDF), `numero`, `tipo`, `inscricao`.
 - `tipo` observado: `CERTIDAO POSITIVA CONTRIBUINTE GERAL`. Negativas também foram
-  emitidas e classificadas corretamente. Ainda não vistos: positiva com efeito de negativa e "inexistente".
+  emitidas e classificadas corretamente. Em 30/12/2026 foi vista
+  `CERTIDAO POSITIVA EFEITO NEGATIVA CONTRIBUINTE GERAL`. Ainda não visto: "inexistente".
 - O site pode devolver uma certidão ainda válida emitida antes, com a data e a validade originais.
 - Falhas aparecem em `alert()`. Se a mensagem contém "inexistente", a página reenvia
   sozinha o pedido com `inexistente: "1"`.

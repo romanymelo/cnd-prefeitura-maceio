@@ -57,8 +57,7 @@ Na primeira lista grande, comece com 20 a 30 CNPJs: não se sabe se o site limit
 - CNPJ alfanumérico não é aceito pelo site.
 - A validade nem sempre conta a partir de hoje: o site pode devolver uma certidão ainda válida,
   emitida antes. Use a coluna Validade.
-- Os casos "positiva com efeito de negativa" e "sem cadastro" só foram testados com simulação.
-  Confira o PDF na primeira vez que aparecerem.
+- O caso "sem cadastro" só foi testado com simulação. Confira o PDF na primeira vez que aparecer.
 - CNPJ com múltiplos vínculos pode ser recusado e exigir emissão manual.
 
 ## Problemas comuns

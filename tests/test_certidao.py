@@ -10,6 +10,7 @@ from certidao import PdfInvalido, classificar, conferir_pdf, extrair_dados
     ("CERTIDAO POSITIVA CONTRIBUINTE GERAL", "Positiva"),
     ("CERTIDAO NEGATIVA CONTRIBUINTE GERAL", "Negativa"),
     ("Certidão Positiva com Efeito de Negativa", "Positiva com efeito de negativa"),
+    ("CERTIDAO POSITIVA EFEITO NEGATIVA CONTRIBUINTE GERAL", "Positiva com efeito de negativa"),
     ("CERTIDAO DE BAIXA", "Outra"),
     ("", "Outra"),
 ])
