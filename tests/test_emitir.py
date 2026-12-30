@@ -39,9 +39,9 @@ def situacoes(linhas):
 
 def test_sucesso(tmp_path):
     [l] = rodar(tmp_path, Emissor(POSITIVA), A)
-    assert (tmp_path / f"{A}_POSITIVA.pdf").read_bytes() == b"%PDF-x"
+    assert (tmp_path / f"Nome_{A}_POSITIVA.pdf").read_bytes() == b"%PDF-x"
     assert (l.nome, l.cnpj, l.situacao, l.numero, l.emissao, l.validade, l.codigo, l.arquivo) == (
-        "Nome", A, "Positiva", "123", "28/12/2026", "28/03/2027", "ABC", f"{A}_POSITIVA.pdf")
+        "Nome", A, "Positiva", "123", "28/12/2026", "28/03/2027", "ABC", f"Nome_{A}_POSITIVA.pdf")
     assert carregar(tmp_path / "relatorio.xlsx") == [l]
 
 
@@ -104,7 +104,7 @@ def test_retomada_no_mesmo_dia(tmp_path):
 
 def test_retomada_com_pdf_apagado(tmp_path):
     rodar(tmp_path, Emissor(POSITIVA), A)
-    (tmp_path / f"{A}_POSITIVA.pdf").unlink()
+    (tmp_path / f"Nome_{A}_POSITIVA.pdf").unlink()
     emissor = Emissor(POSITIVA)
     rodar(tmp_path, emissor, A)
     assert emissor.chamadas == [A]
@@ -133,3 +133,26 @@ def test_main_arquivo_inexistente(monkeypatch, capsys):
     monkeypatch.setattr(cmd, "sync_playwright", lambda: pytest.fail("abriu o navegador"))
     assert cmd.main(["naoexiste.xlsx"]) == 1
     assert "não encontrado" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("nome,esperado", [
+    ("Padaria São José S/A", "Padaria São José S A"),
+    ('A: "B" <C>|D?*\\E\n F.', "A B C D E F"),
+    ("X" * 100, "X" * 80),
+])
+def test_nome_do_arquivo(tmp_path, nome, esperado):
+    [l] = cmd.processar([Empresa(A, nome)], tmp_path, Emissor(POSITIVA), lambda: None)
+    assert l.arquivo == f"{esperado}_{A}_POSITIVA.pdf" and l.nome == nome
+    assert (tmp_path / l.arquivo).is_file()
+
+
+def test_sem_nome_usa_a_razao_social_do_pdf(tmp_path, monkeypatch):
+    texto = "Contribuinte CPF/CNPJ\nLOJA FICTICIA LTDA 11.222.333/0001-81\nEndereço\nRUA X\n" + TEXTO
+    monkeypatch.setattr(cmd, "conferir_pdf", lambda conteudo, cnpj: texto)
+    [l] = cmd.processar([Empresa(A)], tmp_path, Emissor(POSITIVA), lambda: None)
+    assert (l.nome, l.arquivo) == ("LOJA FICTICIA LTDA", f"LOJA FICTICIA LTDA_{A}_POSITIVA.pdf")
+
+
+def test_sem_nome_em_lugar_nenhum(tmp_path):
+    [l] = cmd.processar([Empresa(A)], tmp_path, Emissor(POSITIVA), lambda: None)
+    assert l.arquivo == f"{A}_POSITIVA.pdf"

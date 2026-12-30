@@ -49,3 +49,12 @@ def test_conferir_pdf(monkeypatch):
 def test_conferir_pdf_ilegivel(conteudo):
     with pytest.raises(PdfInvalido):
         conferir_pdf(conteudo, "11222333000181")
+
+
+@pytest.mark.parametrize("texto,esperado", [
+    ("Contribuinte CPF/CNPJ\nLOJA A LTDA 11.222.333/0001-81\nEndereço\nRUA X", "LOJA A LTDA"),
+    ("Contribuinte CPF/CNPJ\nLOJA DE NOME\nLONGO LTDA 11.222.333/0001-81\nEndereço", "LOJA DE NOME LONGO LTDA"),
+    ("outro texto", ""),
+])
+def test_extrair_nome(texto, esperado):
+    assert certidao.extrair_nome(texto) == esperado

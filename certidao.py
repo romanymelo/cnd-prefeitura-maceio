@@ -34,6 +34,13 @@ def extrair_dados(texto):
             "codigo": codigo[1] if codigo else ""}
 
 
+def extrair_nome(texto):
+    bloco = re.search(r"Contribuinte CPF/CNPJ\s*\n(.*?)\nEndere", texto, re.S)
+    if not bloco:
+        return ""
+    return " ".join(re.sub(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}", "", bloco[1]).split())
+
+
 def conferir_pdf(conteudo, cnpj):
     """Devolve o texto do PDF, ou PdfInvalido se não for a certidão do CNPJ pedido."""
     if not conteudo.startswith(b"%PDF-"):

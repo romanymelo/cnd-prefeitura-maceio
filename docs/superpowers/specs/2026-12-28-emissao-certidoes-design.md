@@ -40,7 +40,9 @@ com a situação de cada empresa, sem consulta manual uma a uma.
 - **R5 Situação:** Negativa, Positiva, Positiva com efeito de negativa, ou Outra (com o texto
   original). "Positiva com efeito de negativa" é testada antes das demais. O resultado do
   reenvio "inexistente" recebe a marca "Sem cadastro no município".
-- **R6 Arquivos:** `certidoes/AAAA-MM-DD/CNPJ_SITUACAO.pdf`, com a data de início da execução.
+- **R6 Arquivos:** `certidoes/AAAA-MM-DD/NOME_CNPJ_SITUACAO.pdf`, com a data de início da execução.
+  NOME vem da planilha; se vazio, da razão social impressa no PDF (que também preenche o relatório).
+  Caracteres proibidos no Windows são trocados por espaço e o nome é limitado a 80 caracteres.
 - **R7 Relatório:** `certidoes/AAAA-MM-DD/relatorio.xlsx`, salvo após cada CNPJ: Nome, CNPJ,
   Situação, Número, Emissão, Validade, Código de autenticidade, Arquivo, Observação.
 - **R8 Falhas:** até 2 novas tentativas em falha de comunicação. Recusa do site com mensagem

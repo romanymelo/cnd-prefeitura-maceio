@@ -19,6 +19,9 @@ O Chrome abre sozinho; não feche a janela. Para interromper, use Ctrl+C.
 
 Tudo fica em `certidoes/AAAA-MM-DD/`: os PDFs e o `relatorio.xlsx`.
 
+Os PDFs se chamam `NOME_CNPJ_SITUACAO.pdf`. O nome vem da coluna `Nome`; se estiver vazia, o robô
+usa a razão social impressa na certidão.
+
 ## Primeiro teste
 
 1. Crie `clientes.xlsx` na pasta do projeto, com as colunas `CNPJ` e `Nome` e poucos CNPJs.

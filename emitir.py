@@ -5,6 +5,7 @@ Uso: python emitir.py clientes.xlsx
 """
 import argparse
 import random
+import re
 import sys
 import time
 from collections import Counter
@@ -14,7 +15,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import site_maceio
-from certidao import PdfInvalido, classificar, conferir_pdf, extrair_dados
+from certidao import PdfInvalido, classificar, conferir_pdf, extrair_dados, extrair_nome
 from entrada import ErroEntrada, ler_env, ler_excel
 from relatorio import Linha, carregar, salvar, salvar_final
 from site_maceio import FalhaComunicacao, Recusa, SiteIndisponivel
@@ -27,10 +28,16 @@ SUFIXOS = {"Negativa": "NEGATIVA", "Positiva": "POSITIVA",
            "Positiva com efeito de negativa": "POSITIVA_EFEITO_NEGATIVA", "Outra": "OUTRA"}
 
 
+def _nome_arquivo(linha, situacao):
+    nome = " ".join(re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", linha.nome).split())[:80].rstrip(" .")
+    return "_".join(filter(None, [nome, linha.cnpj, SUFIXOS[situacao]])) + ".pdf"
+
+
 def _preencher(linha, resposta, pasta):
     texto = conferir_pdf(resposta.pdf, linha.cnpj)
     situacao = classificar(resposta.tipo)
-    arquivo = f"{linha.cnpj}_{SUFIXOS[situacao]}.pdf"
+    linha.nome = linha.nome or extrair_nome(texto)
+    arquivo = _nome_arquivo(linha, situacao)
     (pasta / arquivo).write_bytes(resposta.pdf)
     observacoes = []
     if resposta.inexistente:
